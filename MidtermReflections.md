@@ -163,7 +163,7 @@ Worked on drafting plan of action for the dashbaord.
 </details>
 <br>
 
-# Salsa CI Pipeline Dashboard (froontend)
+# Salsa CI Pipeline Dashboard (frontend)
 
 The frontend is a React-based dashboard that visualizes the pipeline, jobs and packages data from the Salsa CI pipelines which are registering using the [register-salsa-ci-pipeline](https://salsa.debian.org/44yu5h/ci-dashboard/-/blob/main/register-salsa-ci-pipeline.yml?ref_type=heads) yaml. It presents charts, tables, and cards with support for filtering, sorting, and duration selection for targeted monitoring of the pipeline health, job types, merge requests, and package information. This also positions itself as an exploration tool.
 
@@ -172,21 +172,21 @@ The frontend is a React-based dashboard that visualizes the pipeline, jobs and p
 The dashboard's structure is pretty simple, with homescreen primarily consisting of stats for overview of pipeline health, and a probeable table of Job types. As seen in the [screenshot](#img-homescreen), the first row container is divided into 1:3 ratio:
 
 - The left card consisting of global stats for the Salsa CI
-- The right card has the line chart comprising of mainly 3 plotted lines for total, passed and failed pipelines.
+- The right card has the line chart comprising mainly 3 plotted lines for total, passed and failed pipelines.
   - The line chart has header actions for changing duration for the plotted values, and a button for toggling MR markers on the chart.
   - On hovering over the line chart, one can see the x-slices tooltip displaying numbers for the corresponding x value (time).
-  - The MR button presents a dropdown with options to enable the MR markers on the line chart, change size of those markers, and disable x-slice tooltip.
+  - The MR button presents a dropdown with options to enable the MR markers on the line chart, adjust the size of those markers, and disable x-slice tooltip.
     - The MR markers when toggled, show avatars of the authors of the MR on the line chart at the time when it was merged at on a layer overlaid on the line chart.
     - Hovering these MR markers reveals a tooltip which gives Author info, MR's IID, merged time and title of the MR. [(screenshot)](#img-mr-tooltip)
     - Clicking this marker will open a modal overlay, which presents the details of the MR, including description, in the modal itself and a button to navigate to the MR on Salsa. [(screenshot)](#img-mr-modal)
-- Below these we have a table for Job Types, which mainly are for quick summary and provide a gateway to their respective deatiled pages. This page is dicussed later in this document. Each table item consists of its details and a mini line chart with success rate in the past 7 days. The color of the chart would change to red if the success rate decreases a set threshold limit (and the backend would send an alert)
+- Below these we have a table for Job Types, which mainly are for quick summary and provide a gateway to their respective detailed pages. This page is discussed later in this document. Each table item consists of its details and a mini line chart with success rate in the past 7 days. The color of the chart would change to red if the success rate decreases a set threshold limit (and the backend would send an alert)
 
 <br>
 
 <details>
 <summary>Expand Technicalities</summary>
 
-The page consits of a NavigationBar with a logo, site heading and menu items for navigation.
+The page consists of a NavigationBar with a logo, site heading and menu items for navigation.
 
 - **CustomCard:** The cards component is named `CustomCard` and provides a consistent structure and look to the respective contents. This component consists of 2 layers, an outer card (with transparency and backdrop), and an inner card which consists of the child(ren). The outer card has a header with options to add title, short description, and any number of headerContent, i.e. any action items (here MR toggle and duration dropdown)
 - **LineChart:** For the line chart we are using `ResponsiveLines` from the `nivo` package. We have x-slices (which provides a tooltip for stats of that x position), area fill, and x-y grid for proper visualization. Upon toggling the MRs or changing durations, the stats are fetched (again) from the backend.
@@ -227,9 +227,9 @@ _Alt: MR modal with the parsed markdown description_
 
 ## 2. Job Type Details Screen
 
-Upon clicking on any of the job types in the job types table in the homescreen we are redirected to that job type's details page. This page mainly comprises of the same line chart component described above, and a grid view for all the jobs for that job type. For the nomenclature, we are calling this as an Entity Grid consisting of Entity Cards, where enitity could be any of jobs, pipelines, or packages. [(screenshot)](#)
+Upon clicking on any of the job types in the job types table in the homescreen we are redirected to that job type's details page. This page mainly comprises of the same line chart component described above, and a grid view for all the jobs for that job type. For the nomenclature, we are calling this as an Entity Grid consisting of Entity Cards, where entity could be any of jobs, pipelines, or packages. [(screenshot)](#)
 
-- The Entity Grid has mini cards (entity cards) describing each job's staus, package, duration, job id, and timestamps. These entity card components can hold information regarding any entity.
+- The Entity Grid has mini cards (entity cards) describing each job's status, package, duration, job id, and timestamps. These entity card components can hold information regarding any entity.
   - Upon hover a slide-in drawer slides out from under the entity card. This slide-in drawer is intended to store lesser relevant data (like started and finished date), and some action buttons like that of to see the Entity on Salsa. [(screenshot)](#img-jobTypeDetails)
   - Each entity card consists of a custom built Gitlab-like status indicator, which upon hover of the card, expands from iconOnly to a full length chip. [(screenshot)](#img-entityCard)
   - We have links to the job on Salsa in the slide-in drawer, and to the package from the link on the main card.
@@ -241,10 +241,10 @@ Upon clicking on any of the job types in the job types table in the homescreen w
 <details>
 <summary>Expand Technicalities</summary>
 
-- **EntityGrid:** The entity grid is composed of header for sort, filter and page limit. The filter params are sent to the backend where the filter queries are built and the relavant rows are returned. We use dropdown, modal, and the select components from the HeroUI library.
+- **EntityGrid:** The entity grid is composed of header for sort, filter and page limit. The filter params are sent to the backend where the filter queries are built and the relevant rows are returned. We use dropdown, modal, and the select components from the HeroUI library.
 - **EntityCard:** The entity card is the card to hold info about any entity and is made of 2 layers - a main card and a slide-in action panel.
   - The slide-in action panel is mostly intended for the not-so-important information and action buttons. The slide-in panel has backdrop effect and translates 2/3 in y direction.
-  - The entity card have props for general info like title, description, gitlabUrl, timeInfo, and entity info (jobInfo, pipelineInfo, packageInfo). These props are then mapped aptly to the card according to the entity type.
+  - The entity card has props for general info like title, description, gitlabUrl, timeInfo, and entity info (jobInfo, pipelineInfo, packageInfo). These props are then mapped aptly to the card according to the entity type.
   - Hovering translates the slide-in panel and expands the gitlab chip with `transition-all` effect. The gitlab chips are designed to replicate the look of Gitlab's status chips in the `GitlabChips` component.
 
 </details>
@@ -274,9 +274,9 @@ Upon clicking on any of the job types in the job types table in the homescreen w
 
 ## 3. Pipelines Screen
 
-The pipelines Screen follow a similar layout and components as present in the job type details page. We have a line chart component on the top followed by an entity grid.
+The pipelines Screen follows a similar layout and components as present in the job type details page. We have a line chart component on the top followed by an entity grid.
 
-- The entity cards for pipelines have a few differences in the content as compared to job cards. We have fields additional fields for ref and commit sha. The other basic structure are pretty much the same as described earlier.
+- The entity cards for pipelines have a few differences in the content as compared to job cards. We have additional fields for ref and commit sha. The other basic structure are pretty much the same as described earlier.
 
 <details>
 <summary>Expand Screenshots</summary>
@@ -290,13 +290,13 @@ The pipelines Screen follow a similar layout and components as present in the jo
 
 The backend is a Node.js/Express RESTful API server that supports the Salsa CI Pipeline Dashboard (frontend). It aggregates, processes, and serves the data from Salsa for frontend, including jobs, pipelines, packages, job types, merge requests, and statistics. As of now, this is hosted on a free instance on render.com.
 
-Note: We have used the term **packages** and **projects** interchangeably at multiple places. We intend to stick with project teminology from now on and gradually rectify the term **packages** in all the places, since it is more in sync with what Gitlab uses and avoids confusion.
+Note: We have used the term **packages** and **projects** interchangeably at multiple places. We intend to stick with project terminology from now on and gradually rectify the term **packages** in all the places, since it is more in sync with what Gitlab uses and avoids confusion.
 
 ## 1. Architecture & Data Flow
 
 - **API Structure:** The backend provides RESTful endpoints for jobs, pipelines, package, job types, merge requests, and statistics. Each of these fields has its own controller, model, and route, following the MVC model.
 
-- **Database:** Tables are designed for each entity (pipelines, jobs, packages), job types, merge requests, and stats (pipeline and jobtype - hourly and daily). Stats tables store hourly and daily aggregates for historical analysis. This seemed like a better approach than to calculate the stats each time directtly from the database, reducing the load on it.
+- **Database:** Tables are designed for each entity (pipelines, jobs, packages), job types, merge requests, and stats (pipeline and jobtype - hourly and daily). Stats tables store hourly and daily aggregates for historical analysis. This seemed like a better approach than to calculate the stats each time directly from the database, reducing the load on it.
 
 - **Data Fetching:** The backend fetches and updates data from Salsa using cron jobs at specific intervals and follows UTC. The cron jobs are responsible for probing, fetching, and inserting the details for the registered pipelines into the database, for updating merge requests from the Salsa CI Pipeline repo, and for calculating and inserting the stats in real-time.
 
@@ -336,7 +336,7 @@ GET    /jobs/job-type/:jobTypeName   // Get jobs by job type
 
 GET    /job-types/                   // List all job types
 GET    /job-types/:name                // Get details for a specific job type
-GET    /job-types//origin/:origin    // Get job types by origin
+GET    /job-types/origin/:origin     // Get job types by origin
 
 GET    /packages/list                // List all packages
 GET    /packages/:id                 // Get details for a specific package
