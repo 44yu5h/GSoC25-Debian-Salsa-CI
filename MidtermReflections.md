@@ -161,8 +161,11 @@ Worked on drafting plan of action for the dashbaord.
 [d6e07f7f](https://salsa.debian.org/44yu5h/ci-dashboard/-/commit/d6e07f7f9feba1a72bce4acbb004b887e66acfe3): Fix delayed LineChart rendering caused by merge request loading state
 
 </details>
+<br>
 
-# Salsa CI Pipeline Dashboard (forntend)
+# Salsa CI Pipeline Dashboard (froontend)
+
+The frontend is a React-based dashboard that visualizes the pipeline, jobs and packages data from the Salsa CI pipelines which are registering using the [register-salsa-ci-pipeline](https://salsa.debian.org/44yu5h/ci-dashboard/-/blob/main/register-salsa-ci-pipeline.yml?ref_type=heads) yaml. It presents charts, tables, and cards with support for filtering, sorting, and duration selection for targeted monitoring of the pipeline health, job types, merge requests, and package information. This also positions itself as an exploration tool.
 
 ## 1. HomeScreen
 
@@ -284,3 +287,66 @@ The pipelines Screen follow a similar layout and components as present in the jo
 <br>
 
 # Salsa CI Pipeline Dashboard (backend)
+
+The backend is a Node.js/Express RESTful API server that supports the Salsa CI Pipeline Dashboard (frontend). It aggregates, processes, and serves the data from Salsa for frontend, including jobs, pipelines, packages, job types, merge requests, and statistics. As of now, this is hosted on a free instance on render.com.
+
+Note: We have used the term **packages** and **projects** interchangeably at multiple places. We intend to stick with project teminology from now on and gradually rectify the term **packages** in all the places, since it is more in sync with what Gitlab uses and avoids confusion.
+
+## 1. Architecture & Data Flow
+
+- **API Structure:** The backend provides RESTful endpoints for jobs, pipelines, package, job types, merge requests, and statistics. Each of these fields has its own controller, model, and route, following the MVC model.
+
+- **Database:** Tables are designed for each entity (pipelines, jobs, packages), job types, merge requests, and stats (pipeline and jobtype - hourly and daily). Stats tables store hourly and daily aggregates for historical analysis. This seemed like a better approach than to calculate the stats each time directtly from the database, reducing the load on it.
+
+- **Data Fetching:** The backend fetches and updates data from Salsa using cron jobs at specific intervals and follows UTC. The cron jobs are responsible for probing, fetching, and inserting the details for the registered pipelines into the database, for updating merge requests from the Salsa CI Pipeline repo, and for calculating and inserting the stats in real-time.
+
+- **Stats Calculation:** Hourly and daily statistics for jobs (of each job types) and pipelines are calculated and stored. These are calculated and inserted into the database. We only account for realtime data for calculating stats which might not take some of the data into account for say when there is a downtime. We are aware of this loop-hole and intend to solve this in the near future by using housekeeping cron jobs to account for these edge cases.
+
+## 2. Components
+
+- Controllers: Handles HTTP requests, validate input, and coordinate between models and responses.
+- Models: Encapsulates database queries and business logic for each type.
+- Routes: Defines RESTful endpoints and map them to controllers.
+- Cron Jobs: Periodically updates pipelines, merge requests, and stats.
+
+## 3. Technical details
+
+- Pipeline Registration: New pipelines are registered via the /pipelines endpoint. Details are fetched from Salsa and stored, including associated jobs and packages.
+- Job Types: Job types are classified as of salsaci or external origin. Only unmodified official Salsa CI jobs are used for statistics calculations.
+- Stats Calculation: Hourly and daily stats are calculated using SQL aggregation queries and stored in dedicated tables. These stats are exposed via endpoints for charts and other presentations.
+- Merge Requests: MRs are fetched from Salsa, stored, and exposed for marker overlays on frontend charts. Author info and related metadata are sent for the MRs merged in the requested period of time.
+- Filtering & Pagination: Some endpoints support filtering, sorting, and pagination for targeted fetching and the other endpioints are adapting to this too wherever applicable.
+- Success Rate Alerts: If a job type’s success rate drops below a threshold, the backend can trigger alerts (for frontend visualization only as of now). We intend this alert to be sent on a matrix group in the future as well.
+
+## 4. Endpoints
+
+The endpoints support filtering, sorting, and pagination where applicable and typically accept query parameters like duration=7d or duration=24h for time-based aggregation.
+
+<details> <summary>See some of the most frequently used endpoints</summary>
+
+```
+PUT    /pipelines/                   // Register a pipeline
+GET    /pipelines/all                // List all pipelines (with filters, pagination)
+GET    /pipelines/:id                // Get details for a specific pipeline
+GET    /pipelines/check-pending      // Manual trigger for pending pipelines check
+
+GET    /jobs/all                     // List all jobs
+GET    /jobs/:id                     // Get details for a specific job
+GET    /jobs/job-type/:jobTypeName   // Get jobs by job type
+
+GET    /job-types/                   // List all job types
+GET    /job-types/:name                // Get details for a specific job type
+GET    /job-types//origin/:origin    // Get job types by origin
+
+GET    /packages/list                // List all packages
+GET    /packages/:id                 // Get details for a specific package
+
+GET    /merge-requests/              // Get details for MRs in a specific duration
+GET    /merge-requests/json          // Get all merge requests
+
+GET    /stats/pipelines              // Get pipeline stats (supports duration filter)
+GET    /stats/job-types/:jobTypeId   // Get stats for a specific job type
+GET    /stats/dashboard              // Get stats for the dashboard homescreen
+```
+
+</details>
