@@ -161,3 +161,65 @@ Worked on drafting plan of action for the dashbaord.
 [d6e07f7f](https://salsa.debian.org/44yu5h/ci-dashboard/-/commit/d6e07f7f9feba1a72bce4acbb004b887e66acfe3): Fix delayed LineChart rendering caused by merge request loading state
 
 </details>
+
+# Salsa CI Pipeline Dashboard
+
+## 1. HomeScreen
+
+The dashboard's structure is pretty simple, with homescreen primarily consisting of stats for overview of pipeline health, and a probeable table of Job types. As seen in the [screenshot](#img-homescreen), the first row container is divided into 1:3 ratio:
+
+- The left card consisting of global stats for the Salsa CI
+- The right card has the line chart comprising of mainly 3 plotted lines for total, passed and failed pipelines.
+  - The line chart has header actions for changing duration for the plotted values, and a button for toggling MR markers on the chart.
+  - On hovering over the line chart, one can see the x-slices tooltip displaying numbers for the corresponding x value (time).
+  - The MR button presents a dropdown with options to enable the MR markers on the line chart, change size of those markers, and disable x-slice tooltip.
+    - The MR markers when toggled, show avatars of the authors of the MR on the line chart at the time when it was merged at on a layer overlaid on the line chart.
+    - Hovering these MR markers reveals a tooltip which gives Author info, MR's IID, merged time and title of the MR. [(screenshot)](#img-mr-tooltip)
+    - Clicking this marker will open a modal overlay, which presents the details of the MR, including description, in the modal itself and a button to navigate to the MR on Salsa. [(screenshot)](#img-mr-modal)
+- Below these we have a table for Job Types, which mainly are for quick summary and provide a gateway to their respective deatiled pages. This page is dicussed later in this document. Each table item consists of its details and a mini line chart with success rate in the past 7 days. The color of the chart would change to red if the success rate decreases a set threshold limit (and the backend would send an alert)
+
+<br>
+
+<details>
+<summary>Expand Technicalities</summary>
+
+The page consits of a NavigationBar with a logo, site heading and menu items for navigation.
+
+- **CustomCard:** The cards component is named `CustomCard` and provides a consistent structure and look to the respective contents. This component consists of 2 layers, an outer card (with transparency and backdrop), and an inner card which consists of the child(ren). The outer card has a header with options to add title, short description, and any number of headerContent, i.e. any action items (here MR toggle and duration dropdown)
+- **LineChart:** For the line chart we are using `ResponsiveLines` from the `nivo` package. We have x-slices (which provides a tooltip for stats of that x position), area fill, and x-y grid for proper visualization. Upon toggling the MRs or changing durations, the stats are fetched (again) from the backend.
+- **MR markers & modal:** The closest data point present on the line chart relative to the merged time is calculated and the marker is then mapped to that point. For avatar we use the `<foreignObject>` tag, and the Avatar and Tooltip components from the HeroUI library. Upon click, a modal appears with more details on the clicked MR. The modal is implemented using HeroUI's modal component and the markdown description is parsed and themed using the `markdown-it` and `github-markdown-css` packages.
+- **JobTypesTable:** The table consists of all the recorded job types in the registered pipelines. These jobs are manually marked to be of Salsa CI origin or an external one. We only calculate the stats for the jobs that belong (origin) to the unmodified official Salsa CI pipeline.
+  - A search bar and origin selector is provided to locate and filter the jobs. Default view consists of jobs with `salsaci` origin.
+  - For sparklines, we are using `react-sparklines` package to visualize the success rates in the past 7 days.
+  - Each table item is clickable and will navigate to the `JobTypeDetailsScreen` at `/job-types/:jobName`. This page is further discussed below.
+
+</details>
+
+<br>
+
+<details>
+<summary>Expand Screenshots</summary>
+
+<div id='img-homescreen'></div>
+
+![HomeScreen](assets/HomeScreen.png)\
+_Alt: Home screen with stats card, line chart, and job types table_
+
+<div id='img-mr-tooltip'></div>
+
+![MR marker tooltip](assets/MR_tooltip.png)\
+_Alt: Line chart with MR markers' layer and its tooltip_
+
+<div id='img-mr-options'></div>
+
+![MR options](assets/MR_options.png)\
+_Alt: MR dropdown options_
+
+<div id='img-mr-modal'></div>
+
+![MR modal](assets/MR_modal.png)\
+_Alt: MR modal with the parsed markdown description_
+
+</details>
+
+## 2. Job Type Details Screen
