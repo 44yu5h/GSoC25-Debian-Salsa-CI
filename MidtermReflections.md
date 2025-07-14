@@ -223,3 +223,50 @@ _Alt: MR modal with the parsed markdown description_
 </details>
 
 ## 2. Job Type Details Screen
+
+Upon clicking on any of the job types in the job types table in the homescreen we are redirected to that job type's details page. This page mainly comprises of the same line chart component described above, and a grid view for all the jobs for that job type. For the nomenclature, we are calling this as an Entity Grid consisting of Entity Cards, where enitity could be any of jobs, pipelines, or packages. [(screenshot)](#)
+
+- The Entity Grid has mini cards (entity cards) describing each job's staus, package, duration, job id, and timestamps. These entity card components can hold information regarding any entity.
+  - Upon hover a slide-in drawer slides out from under the entity card. This slide-in drawer is intended to store lesser relevant data (like started and finished date), and some action buttons like that of to see the Entity on Salsa. [(screenshot)](#img-jobTypeDetails)
+  - Each entity card consists of a custom built Gitlab-like status indicator, which upon hover of the card, expands from iconOnly to a full length chip. [(screenshot)](#img-entityCard)
+  - We have links to the job on Salsa in the slide-in drawer, and to the package from the link on the main card.
+- The Entity Grid consists of a sort filter, and show-per-page selector.
+  - The sort button offers a dropdown with various sort options like that of by start date, finish date, duration, and status of the job. Clicking the dropdown item again will change the sort order. [(screenshot)](#img-gridSort)
+  - The filter button reveals a modal on click, which consists of primarily 3 categories - status, duration and date range. These filters are applied upon clicking the apply button. [(screenshot)](#img-gridFilter)
+- The entity grid is equipped with paginations and the number of items-per-page (24-120) can be selected from the selector on the header.
+
+<details>
+<summary>Expand Technicalities</summary>
+
+- **EntityGrid:** The entity grid is composed of header for sort, filter and page limit. The filter params are sent to the backend where the filter queries are built and the relavant rows are returned. We use dropdown, modal, and the select components from the HeroUI library.
+- **EntityCard:** The entity card is the card to hold info about any entity and is made of 2 layers - a main card and a slide-in action panel.
+  - The slide-in action panel is mostly intended for the not-so-important information and action buttons. The slide-in panel has backdrop effect and translates 2/3 in y direction.
+  - The entity card have props for general info like title, description, gitlabUrl, timeInfo, and entity info (jobInfo, pipelineInfo, packageInfo). These props are then mapped aptly to the card according to the entity type.
+  - Hovering translates the slide-in panel and expands the gitlab chip with `transition-all` effect. The gitlab chips are designed to replicate the look of Gitlab's status chips in the `GitlabChips` component.
+
+</details>
+
+<br>
+
+<details>
+<summary>Expand Screenshots</summary>
+
+<div id='img-jobTypeDetails'></div>
+
+![JobTypeDetails](assets/JobTypeDetails.png)
+
+<div id='img-entityCard'></div>
+
+![EntityCard](assets/EntityCards.png)
+
+<div id='img-gridSort'></div>
+
+![EntityGridSort](assets/EntityGridSort.png)
+
+<div id='img-gridFilter'></div>
+
+![EntityGridFilter](assets/EntityGridFilter.png)
+
+</details>
+
+## 3. Pipelines Screen
