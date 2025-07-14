@@ -162,7 +162,7 @@ Worked on drafting plan of action for the dashbaord.
 
 </details>
 
-# Salsa CI Pipeline Dashboard
+# Salsa CI Pipeline Dashboard (forntend)
 
 ## 1. HomeScreen
 
@@ -270,3 +270,17 @@ Upon clicking on any of the job types in the job types table in the homescreen w
 </details>
 
 ## 3. Pipelines Screen
+
+The pipelines Screen follow a similar layout and components as present in the job type details page. We have a line chart component on the top followed by an entity grid.
+
+- The entity cards for pipelines have a few differences in the content as compared to job cards. We have fields additional fields for ref and commit sha. The other basic structure are pretty much the same as described earlier.
+
+<details>
+<summary>Expand Screenshots</summary>
+
+![Pipeline Screen](assets/PipelineScreen.png)
+
+</details>
+<br>
+
+# Salsa CI Pipeline Dashboard (backend)
