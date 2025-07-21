@@ -200,7 +200,7 @@ The page consists of a NavigationBar with a logo, site heading and menu items fo
 
 <br>
 
-<details>
+<details open>
 <summary>Expand Screenshots</summary>
 
 <div id='img-homescreen'></div>
@@ -251,7 +251,7 @@ Upon clicking on any of the job types in the job types table in the homescreen w
 
 <br>
 
-<details>
+<details open>
 <summary>Expand Screenshots</summary>
 
 <div id='img-jobTypeDetails'></div>
@@ -278,7 +278,7 @@ The pipelines Screen follows a similar layout and components as present in the j
 
 - The entity cards for pipelines have a few differences in the content as compared to job cards. We have additional fields for ref and commit sha. The other basic structure are pretty much the same as described earlier.
 
-<details>
+<details open>
 <summary>Expand Screenshots</summary>
 
 ![Pipeline Screen](assets/PipelineScreen.png)
